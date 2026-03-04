@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>The Movie Maven</title>
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <style> 
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap');
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: 'Poppins', sans-serif;
+            }
+            body{
+              background: #242526;
+            }
+      .outer-container {
+        margin: 10px;
+        padding: 10px;
+      }
+      h1,h2,h3,h4{
+              color: #fff;
+              font-size: 30px;
+              font-weight: 600;
+              
+            }
+      
+      .outer-container h1 {
+        text-align: center; 
+        font-size: -webkit-xxx-large;
+      }
+      
+      .carousel-container, .container {
+        margin: 20px;
+        padding: 20px;
+      }
+
+      .carousel-inner img {
+        height: 300px;
+        border-radius: 10px;
+      }
+
+      .carousel-inner .carousel-item {
+        text-align: center;
+        white-space: nowrap; 
+        overflow-x: auto; 
+      }
+
+      .carousel-inner .carousel-item img {
+        display: inline-block;
+        margin-right: 10px; 
+        width: {{ item_width-10 }}px;
+      }
+
+      .carousel-inner .carousel-item img:last-child {
+        margin-right: 0; 
+      }
+
+      .carousel-control-prev,
+      .carousel-control-next {
+        width: 5%;
+        background-color: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="outer-container">
+      <h1>The Movie Maven</h1>
+      {% for slide_tag, slides in movie_slides.items() %}
+        <div class="carousel-container">
+          <h3>{{ slide_tag|replace('_', ' ') }}</h3>
+          <div id="carousel{{slide_tag}}Indicators" class="carousel slide" data-ride="false" data-interval="false">
+            <ol class="carousel-indicators">
+              {% set slide_num = 0 %}
+              {% for slide in slides %}
+                <li
+                  data-target="#carousel{{slide_tag}}Indicators"
+                  data-slide-to="{{ slide_num }}"
+                  {% if loop.first %}class="active"{% endif %}
+                ></li>
+                {% set slide_num = slide_num + 1 %}
+              {% endfor %}
+            </ol>
+            <div class="carousel-inner">
+              {% for slide in slides %}
+                <div class="carousel-item {% if loop.first %}active{% endif %}">
+                  <div class="d-flex justify-content-center">
+                    {% for movie in slide %}
+                      <a href="{{ url_for('movie_details', user_id=user_id, movie_id=movie.movieId) }}" style="margin:0 10px">
+                        <img
+                          class="img-fluid slide-image"
+                          src="{{ movie.logo_url }}"
+                          alt="Slide {{ loop.index0 + 1 }}"
+                        />
+                      </a>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <a class="carousel-control-prev" href="#carousel{{slide_tag}}Indicators" role="button" data-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="sr-only">Previous</span>
+            </a>
+            <a class="carousel-control-next" href="#carousel{{slide_tag}}Indicators" role="button" data-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="sr-only">Next</span>
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.10.2/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  </body>
+</html>

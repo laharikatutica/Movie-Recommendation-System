@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Movie Details</title>
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap');
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: 'Poppins', sans-serif;
+            }
+            body{
+              background: #242526;
+            }
+      .outer-container {
+        margin: 10px;
+        padding: 10px;
+      }
+      h1,h2,h3,h4{
+              color: #fff;
+              font-size: 30px;
+              font-weight: 600;
+              
+            }
+       .site-title{
+        text-align: center; 
+        font-size: -webkit-xxx-large;
+      }
+      .carousel-container,.container {
+          margin: 20px;
+          padding: 20px;
+      }
+
+      .carousel-inner img {
+          height: 300px;
+          border-radius: 10px;
+      }
+
+      .carousel-inner .carousel-item {
+          text-align: center;
+          white-space: nowrap; 
+          overflow-x: auto; 
+      }
+
+      .carousel-inner .carousel-item img {
+          display: inline-block;
+          margin-right: 2px; 
+          width: {{ item_width-10 }}px; 
+      }
+
+      .carousel-inner .carousel-item img:last-child {
+          margin-right: 0; 
+      }
+
+      .carousel-control-prev,
+      .carousel-control-next {
+        width: 5%;
+        background-color: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+        
+       p{
+           color: white;
+        }
+    </style>
+  </head>
+  <body>
+      <div class="outer-container">
+          <h1 class="site-title">The Movie Maven</h1>
+          <div><a href="{{ url_for('themoviemaven', user_id=user_id) }}" class="btn btn-dark mt-4" style="position: absolute; top: 10px; right: 40px">Return to Home</a></div>
+        <h1>{{ movie.title }}</h1>
+        <div class="row">
+            <div class="col-md-3">
+                <img src="{{ movie.logo_url }}" alt="{{ movie.title }}" class="img-fluid">
+            </div>
+            <div class="col-md-9">
+                <p><b>Overview:</b> {{ movie.overview }}</p>
+                <p><b>Cast:</b> {{ movie.cast[:5] | join(', ') }}{% if movie.cast|length > 5 %}, ...{% endif %}</p>
+                <p><b>Genres:</b> {{ movie.genres | join(', ') }}</p>
+                <p><b>Released on:</b> {{ movie.release_date.strftime('%Y-%m-%d') }}</p>
+                <p><b>IMDb rating:</b> {{ movie.weighted_rating }}</p>
+                
+            </div>
+         </div>
+    </div>
+    {% for slide_tag, slides in similar_slides.items() %}
+        <div class="carousel-container">
+          <h3>{{ slide_tag|replace('_', ' ') }}</h3>
+          <div
+            id="carousel{{slide_tag}}Indicators"
+            class="carousel slide"
+            data-ride="false"
+          >
+            <ol class="carousel-indicators">
+              {% set slide_num = 0 %} {% for slide in slides %}
+              <li
+                data-target="#carousel{{slide_tag}}Indicators"
+                data-slide-to="{{ slide_num }}"
+                {%
+                if
+                loop.first
+                %}class="active"
+                {%
+                endif
+                %}
+              ></li>
+              {% set slide_num = slide_num + 1 %} {% endfor %}
+            </ol>
+            <div class="carousel-inner">
+              {% for slide in slides %}
+              <div class="carousel-item {% if loop.first %}active{% endif %}">
+                <div class="d-flex justify-content-center">
+                  {% for movie in slide %}
+                  <a href="{{ url_for('movie_details', user_id=user_id, movie_id=movie.movieId) }}" style="margin:0 10px">
+                  <img
+                    class="img-fluid slide-image"
+                    src="{{ movie.logo_url }}"
+                    alt="Slide {{ loop.index0 + 1 }}"
+                  />
+                    </a>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <a
+              class="carousel-control-prev"
+              href="#carousel{{slide_tag}}Indicators"
+              role="button"
+              data-slide="prev"
+            >
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="sr-only">Previous</span>
+            </a>
+            <a
+              class="carousel-control-next"
+              href="#carousel{{slide_tag}}Indicators"
+              role="button"
+              data-slide="next"
+            >
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="sr-only">Next</span>
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.10.2/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.carousel').carousel({
+                interval: false
+            });
+            $('.carousel-control-prev, .carousel-control-next').click(function() {
+                $(this).closest('.carousel').carousel('pause');
+            });
+        });
+    </script>
+  </body>
+</html>
